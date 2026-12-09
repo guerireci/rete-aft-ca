@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <!--
-  Rete AFT e Continuità Assistenziale — AUSL di Bologna (v28)
+  Rete AFT e Continuità Assistenziale — AUSL di Bologna (v30)
   © 2026 Dott. Guerino Recinella — Tutti i diritti riservati
   Strumento di consultazione interna per la centrale operativa
   Ultimo aggiornamento dati: 11 settembre 2026
 -->
-<title>Rete AFT e CA Bologna v28</title>
+<title>Rete AFT e CA Bologna v30</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="author" content="Dott. Guerino Recinella">
 <meta name="copyright" content="© 2026 Dott. Guerino Recinella — Tutti i diritti riservati">
@@ -194,14 +194,15 @@ footer a{color:var(--accent)}
 
 
 
+
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <p class="eyebrow">Centrale operativa · AUSL di Bologna · v28</p>
+    <p class="eyebrow">Centrale operativa · AUSL di Bologna · v30</p>
     <h1>Rete AFT e Continuità Assistenziale</h1>
     <p class="sub">Servizi territoriali attivi per distretto, giorno e fascia oraria. Seleziona il distretto di provenienza del paziente: il quadro si aggiorna in tempo reale.</p>
-    <p class="updated">Dati aggiornati al 18 ottobre 2026</p>
+    <p class="updated">Dati aggiornati al 9 dicembre 2026</p>
     <p class="author">© 2026 Dott. Guerino Recinella</p>
     <p class="disclaimer">Il presente sito privato del Dott. Guerino Recinella ha scopo puramente informativo e non si sostituisce in alcun modo ai canali ufficiali dell’AUSL. L’autore non si assume responsabilità per eventuali variazioni o inesattezze nei servizi indicati.</p>
     <noscript><div class="banner"><span>⚠︎</span><span><strong>Questa pagina è interattiva e qui non può funzionare.</strong> La stai vedendo in un'anteprima (da chat, e-mail o app File), che disattiva la parte interattiva. Aprila con un browser vero — Safari o Chrome — oppure usa il link online.</span></div></noscript>
@@ -234,7 +235,7 @@ footer a{color:var(--accent)}
       <input type="date" id="inDate" aria-label="Data">
       <input type="time" id="inTime" step="60" aria-label="Ora">
       <button class="btn-now" id="btnNow" type="button">Adesso</button>
-      <label class="switch"><input type="checkbox" id="inFest"><span class="track"></span><span>Festivo</span></label>
+      <label class="switch"><input type="checkbox" id="inFest"><span class="track"></span><span>Festivo / prefestivo</span></label>
       <span class="live" id="liveTag" hidden><span class="dot"></span>ora attuale</span>
     </div>
     <div class="status" id="statusLine"></div>
@@ -258,8 +259,8 @@ footer a{color:var(--accent)}
     <h5>Infermieri domiciliari (SID)</h5>
     <p>In ogni distretto, il pannello «Infermieri domiciliari (SID)» riporta i cellulari reperibili e le e-mail dei nuclei del Servizio Infermieristico Domiciliare, suddivisi per comuni o quartieri di competenza, con le eventuali estensioni orarie indicate. Salvo diversa indicazione, i recapiti seguono gli orari ordinari del servizio. Fonte: Allegato A1 «Recapiti telefonici e alias dei nuclei dei Servizi Infermieristici Domiciliari», AUSL di Bologna.</p>
     <h5>Festivi</h5>
-    <p>Le festività nazionali italiane (compreso il Lunedì dell'Angelo) sono riconosciute automaticamente dalla data selezionata. Per i patroni locali attiva manualmente l'interruttore «Festivo». Nei giorni festivi gli ambulatori AFT Lun–Sab e Lun–Ven sono considerati chiusi; le sedi Lun–Dom e H24 restano attive.</p>
-    <p class="copyright">© 2026 Dott. Guerino Recinella · Tutti i diritti riservati · Dati aggiornati al 18 ottobre 2026 · Strumento di consultazione interna — non sostituisce i canali ufficiali AUSL.</p>
+    <p>Le festività nazionali italiane (compreso il Lunedì dell'Angelo) e le loro vigilie (prefestivi) sono riconosciute automaticamente dalla data selezionata: nei prefestivi ambulatori e Continuità Assistenziale hanno la stessa disponibilità dei festivi. Per i patroni locali e le relative vigilie attiva manualmente l'interruttore «Festivo / prefestivo». Nei giorni festivi gli ambulatori AFT Lun–Sab e Lun–Ven sono considerati chiusi; le sedi Lun–Dom e H24 restano attive.</p>
+    <p class="copyright">© 2026 Dott. Guerino Recinella · Tutti i diritti riservati · Dati aggiornati al 9 dicembre 2026 · Strumento di consultazione interna — non sostituisce i canali ufficiali AUSL.</p>
   </footer>
 </div>
 
@@ -514,14 +515,15 @@ function pad(n){return String(n).padStart(2,"0")}
 function ymd(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
 
 /* ---------- Motore disponibilità ---------- */
-function isFestivo(d){ // festivo "rosso" (esclusa la semplice domenica)
+function isFestivo(d){ // festivo "rosso" o prefestivo (vigilia di festività): stessa disponibilità dei festivi. Esclusa la semplice domenica
   if(ymd(d)===state.date) return state.fest;
-  return isNatHoliday(d);
+  return isNatHoliday(d)||autoPrefestivo(d);
 }
-function isPrefestivo(d){ // vigilia di domenica o di festività nazionale
+function autoPrefestivo(d){ // vigilia di festività nazionale (il sabato è gestito a parte come giorno della settimana)
   const n=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);
-  return n.getDay()===0||isNatHoliday(n);
+  return isNatHoliday(n);
 }
+function isPrefestivo(d){ return isFestivo(d)||autoPrefestivo(d); }
 function isActive(s,d){
   const wd=d.getDay(), t=d.getHours()*60+d.getMinutes(), fest=isFestivo(d);
   if(s.k==="aft"){
@@ -659,9 +661,9 @@ function closedRow(s){
   return `<div class="closed-row"><span class="n">${esc(info.nome)}</span>${distTag(s.sede)}<span class="badge closed">${label}</span>${s.svc?`<span class="svc2">${s.svc}</span>`:""}<span class="next">${n?"riapre "+fmtRel(n,now):"—"}</span></div>`;
 }
 function render(){
-  const now=selDate(), wd=now.getDay(), auto=isNatHoliday(now);
-  const tipo=state.fest?"festivo":(wd===0?"domenica":wd===6?"sabato":"feriale");
-  $("statusLine").innerHTML=`<strong>${GIORNI[wd].replace(/^./,c=>c.toUpperCase())} ${now.getDate()} ${["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"][now.getMonth()]}, ore ${now.getHours()}:${pad(now.getMinutes())}</strong> — giorno ${tipo}${auto&&state.fest?" (festività nazionale)":""}${!auto&&state.fest?" (impostato manualmente)":""}`;
+  const now=selDate(), wd=now.getDay(), auto=isNatHoliday(now), autoPre=autoPrefestivo(now);
+  const tipo=state.fest?(auto?"festivo":autoPre?"prefestivo":"festivo/prefestivo"):(wd===0?"domenica":wd===6?"sabato":"feriale");
+  $("statusLine").innerHTML=`<strong>${GIORNI[wd].replace(/^./,c=>c.toUpperCase())} ${now.getDate()} ${["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"][now.getMonth()]}, ore ${now.getHours()}:${pad(now.getMinutes())}</strong> — giorno ${tipo}${auto&&state.fest?" (festività nazionale)":""}${!auto&&autoPre&&state.fest?" (vigilia di festività: stessa disponibilità dei festivi)":""}${!auto&&!autoPre&&state.fest?" (impostato manualmente)":""}`;
   $("liveTag").hidden=!state.live;
 
   const mine=SERVIZI.filter(s=>s.d===state.distretto);
@@ -834,7 +836,7 @@ function setNow(){
   state.live=true; syncFest(); render();
 }
 function syncFest(){
-  if(!state.festTouched){ state.fest=isNatHoliday(selDate()); $("inFest").checked=state.fest; }
+  if(!state.festTouched){ const d=selDate(); state.fest=isNatHoliday(d)||autoPrefestivo(d); $("inFest").checked=state.fest; }
 }
 function init(){
   const chips=$("chips");
